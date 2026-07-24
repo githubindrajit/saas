@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Site Pilot — Dashboard Overview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-600:#3B5CF5;
+    --blue-500:#4F6DFB;
+    --blue-100:#E7ECFF;
+    --purple-600:#6E56F8;
+    --purple-100:#EDE9FE;
+    --orange-600:#FF6A1A;
+    --orange-500:#FF7A33;
+    --orange-100:#FFE7D9;
+    --black-900:#12141C;
+    --gray-100:#EEF0F4;
+
+    --bg-app:#F3F5F9;
+    --bg-surface:#FFFFFF;
+    --bg-sunken:#F6F7FB;
+    --border:#E7EAF1;
+    --border-strong:#DADFEA;
+    --text-primary:#12141C;
+    --text-secondary:#6C7488;
+    --text-tertiary:#9AA1B2;
+    --green-600:#17A673;
+    --red-600:#E2483A;
+
+    --radius-sm:6px;
+    --radius-md:10px;
+    --radius-lg:14px;
+    --radius-xl:18px;
+
+    --shadow-1:0 1px 2px rgba(18,20,28,0.04);
+    --shadow-2:0 6px 20px rgba(18,20,28,0.06);
+    --shadow-3:0 20px 48px rgba(18,20,28,0.16);
+
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--font-body);background:var(--bg-app);color:var(--text-primary);}
+  button{font-family:inherit;}
+
+  /* ---------- Layout ---------- */
+  .app{display:flex;min-height:100vh;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:236px;flex-shrink:0;background:var(--bg-surface);border-right:1px solid var(--border);
+    padding:20px 14px;display:flex;flex-direction:column;
+  }
+  .brand-row{display:flex;align-items:center;justify-content:space-between;padding:0 8px 20px;}
+  .brand-mark{display:flex;align-items:center;gap:9px;}
+  .brand-icon{
+    width:32px;height:32px;border-radius:9px;background:linear-gradient(150deg,var(--blue-500),var(--blue-600));
+    display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;
+  }
+  .brand-icon svg{width:16px;height:16px;}
+  .brand-text{display:flex;flex-direction:column;gap:2px;}
+  .brand-text .name{font-family:var(--font-display);font-weight:700;font-size:16px;line-height:1;color:var(--black-900);}
+  .plan-pill{
+    align-self:flex-start;padding:2px 7px;font-size:9.5px;font-weight:700;letter-spacing:.04em;
+    border-radius:999px;background:var(--gray-100);color:var(--text-secondary);width:fit-content;
+  }
+  .collapse-btn{
+    width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--bg-surface);
+    color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  }
+
+  .nav-scroll{display:flex;flex-direction:column;gap:2px;}
+  .nav-item{
+    display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:var(--radius-md);
+    color:var(--text-secondary);font-size:13.5px;font-weight:500;cursor:pointer;text-decoration:none;
+    transition:background .12s ease, color .12s ease;
+  }
+  .nav-item svg{width:17px;height:17px;flex-shrink:0;}
+  .nav-item:hover{background:var(--bg-sunken);color:var(--text-primary);}
+  .nav-item.active{background:var(--blue-600);color:#fff;box-shadow:0 4px 12px rgba(59,92,245,0.28);}
+  .nav-item .lock{margin-left:auto;font-size:12px;color:var(--text-tertiary);}
+  .nav-item.active .lock{color:rgba(255,255,255,0.75);}
+
+  .upsell-card{
+    margin-top:16px;padding:16px;border-radius:var(--radius-lg);
+    background:linear-gradient(155deg,#5B4FE9,var(--blue-600));color:#fff;
+  }
+  .upsell-card h4{margin:0 0 6px;font-family:var(--font-display);font-size:14px;}
+  .upsell-card p{margin:0 0 14px;font-size:12px;color:rgba(255,255,255,0.82);line-height:1.5;}
+  .upsell-card button{
+    width:100%;padding:9px;border:none;border-radius:var(--radius-md);
+    background:#fff;color:var(--blue-600);font-weight:700;font-size:12.5px;cursor:pointer;
+  }
+
+  .sidebar-footer{margin-top:auto;}
+  .account-row{display:flex;align-items:center;gap:10px;padding:12px 8px 4px;}
+  .avatar{
+    width:32px;height:32px;border-radius:50%;background:var(--blue-600);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;
+    background-size:cover;background-position:center;
+  }
+  .account-row .name{font-size:13px;font-weight:600;}
+  .account-row .email{font-size:11px;color:var(--text-secondary);}
+  .account-row .signout{margin-left:auto;color:var(--text-tertiary);cursor:pointer;}
+
+  /* ---------- Main ---------- */
+  .main{flex:1;min-width:0;}
+  .topbar{
+    display:flex;align-items:center;gap:12px;padding:14px 32px;border-bottom:1px solid var(--border);
+    background:var(--bg-surface);
+  }
+  .site-select{
+    display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border-strong);
+    border-radius:var(--radius-md);font-size:13px;font-weight:500;cursor:pointer;color:var(--text-primary);
+    white-space:nowrap;
+  }
+  .site-select svg{width:15px;height:15px;color:var(--text-secondary);}
+  .url-input-wrap{flex:1;max-width:480px;position:relative;}
+  .url-input{
+    width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-md);
+    font-size:13px;color:var(--text-primary);background:var(--bg-surface);outline:none;
+  }
+  .url-input:focus{border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100);}
+  .btn-audit{
+    padding:9px 18px;border-radius:var(--radius-md);border:none;background:var(--blue-600);color:#fff;
+    font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s ease;
+  }
+  .btn-audit:hover{background:#2E4CDB;}
+  .btn-audit:disabled{opacity:.7;cursor:default;}
+  .topbar-spacer{flex:1;}
+  .icon-btn{
+    width:36px;height:36px;border-radius:var(--radius-md);border:none;background:transparent;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);position:relative;
+  }
+  .icon-btn svg{width:19px;height:19px;}
+  .icon-btn:hover{background:var(--bg-sunken);}
+  .badge-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--blue-600);border:1.5px solid var(--bg-surface);}
+
+  .content{padding:30px 32px 60px;max-width:1400px;}
+  .page-head{margin-bottom:24px;}
+  .page-head h1{font-family:var(--font-display);font-size:26px;margin:0 0 6px;}
+  .page-head p{margin:0;color:var(--text-secondary);font-size:14px;}
+
+  /* Stat cards */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px;}
+  .stat-card{
+    background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+    padding:20px;box-shadow:var(--shadow-1);
+  }
+  .stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .stat-icon{width:36px;height:36px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;}
+  .stat-icon svg{width:18px;height:18px;}
+  .stat-title{font-size:13.5px;font-weight:600;color:var(--text-secondary);}
+  .stat-value{font-family:var(--font-display);font-size:32px;font-weight:700;line-height:1;margin-bottom:10px;}
+  .stat-value span{font-size:14px;color:var(--text-secondary);font-family:var(--font-body);font-weight:500;}
+  .stat-delta{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;margin-bottom:14px;}
+  .stat-delta svg{width:12px;height:12px;}
+  .stat-delta.up{color:var(--green-600);}
+  .stat-delta.down{color:var(--red-600);}
+  .stat-bar-track{height:6px;background:var(--gray-100);border-radius:999px;overflow:hidden;}
+  .stat-bar-fill{height:100%;border-radius:999px;}
+
+  /* Panels grid */
+  .panels-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px;}
+  .panel{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;box-shadow:var(--shadow-1);}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+  .panel-head h3{font-family:var(--font-display);font-size:16.5px;margin:0;}
+  .panel-head p{margin:3px 0 0;font-size:12.5px;color:var(--text-secondary);}
+  select.period{border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:7px 10px;font-size:12.5px;background:var(--bg-surface);color:var(--text-primary);}
+
+  .chart-legend{display:flex;gap:18px;margin-top:8px;flex-wrap:wrap;}
+  .chart-legend .item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);font-weight:500;}
+  .chart-legend .dot{width:9px;height:9px;border-radius:50%;}
+
+  /* Assistant panel (inline, not floating) */
+  .assistant-panel{display:flex;flex-direction:column;padding:0;overflow:hidden;}
+  .assistant-head{background:var(--blue-600);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px;}
+  .assistant-head .ico{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .assistant-head .ico svg{width:16px;height:16px;}
+  .assistant-head .t{font-size:13.5px;font-weight:700;font-family:var(--font-display);}
+  .assistant-head .s{font-size:11px;opacity:.8;}
+  .assistant-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1;overflow-y:auto;min-height:220px;max-height:340px;}
+  .msg{max-width:90%;font-size:12.5px;line-height:1.5;padding:10px 12px;border-radius:12px;}
+  .msg.bot{background:var(--bg-sunken);align-self:flex-start;border-bottom-left-radius:4px;}
+  .msg.user{background:var(--blue-600);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+  .assistant-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);}
+  .assistant-input input{flex:1;border:1px solid var(--border-strong);border-radius:999px;padding:9px 14px;font-size:12.5px;background:var(--bg-sunken);color:var(--text-primary);outline:none;}
+  .assistant-input input:focus{border-color:var(--blue-500);}
+  .assistant-input button{width:36px;height:36px;flex-shrink:0;border:none;border-radius:50%;background:var(--blue-600);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .assistant-input button svg{width:15px;height:15px;}
+
+  /* Issues table */
+  .issues-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+  .btn-export{
+    display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--border-strong);
+    background:var(--bg-surface);font-size:12.5px;font-weight:600;color:var(--text-primary);cursor:pointer;
+  }
+  .btn-export svg{width:13px;height:13px;}
+  table.issues{width:100%;border-collapse:collapse;}
+  table.issues thead th{
+    text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--text-tertiary);padding:0 10px 10px;border-bottom:1px solid var(--border);
+  }
+  table.issues tbody td{padding:14px 10px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle;}
+  table.issues tbody tr:last-child td{border-bottom:none;}
+  .priority-pill{padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.03em;}
+  .priority-pill.high{background:#FCE3E1;color:var(--red-600);}
+  .priority-pill.medium{background:var(--orange-100);color:var(--orange-600);}
+  .priority-pill.low{background:var(--gray-100);color:var(--text-secondary);}
+  .issue-name{font-weight:600;}
+  .page-link{color:var(--blue-600);text-decoration:none;font-weight:500;}
+  .impact{font-weight:700;color:var(--red-600);}
+  .impact.neutral{color:var(--text-secondary);}
+
+  /* Preview panel */
+  .preview-panel .panel-head{margin-bottom:14px;}
+  .live-badge{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#E5F8F0;color:var(--green-600);font-size:10.5px;font-weight:700;}
+  .live-badge .pulse{width:6px;height:6px;border-radius:50%;background:var(--green-600);animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .preview-box{
+    border-radius:var(--radius-md);background:var(--bg-sunken);border:1px solid var(--border);
+    aspect-ratio:4/3.4;overflow:hidden;position:relative;
+  }
+  .preview-box img{width:100%;height:100%;object-fit:cover;object-position:top;}
+  .preview-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;}
+  .preview-foot .scan-time{color:var(--text-secondary);}
+  .preview-foot a{color:var(--blue-600);font-weight:600;text-decoration:none;display:flex;align-items:center;gap:4px;}
+  .preview-foot a svg{width:12px;height:12px;}
+
+  /* AI Insights */
+  .insights-panel{grid-column:1 / -1;}
+  .insights-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .insights-head .ico{
+    width:40px;height:40px;border-radius:var(--radius-md);background:var(--blue-600);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .insights-head .ico svg{width:19px;height:19px;}
+  .insights-head h3{font-family:var(--font-display);font-size:17px;margin:0 0 2px;}
+  .insights-head p{margin:0;font-size:13px;color:var(--text-secondary);}
+  .insights-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .fix-row{
+    display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--border);
+    border-radius:var(--radius-lg);background:var(--bg-sunken);
+  }
+  .fix-icon{width:38px;height:38px;border-radius:var(--radius-md);background:var(--bg-surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-secondary);}
+  .fix-icon svg{width:18px;height:18px;}
+  .fix-text{flex:1;min-width:0;}
+  .fix-text .t{font-size:13.5px;font-weight:600;margin-bottom:2px;}
+  .fix-text .d{font-size:12px;color:var(--text-secondary);}
+  .fix-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .sev-tag{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.03em;}
+  .sev-tag.critical{background:#FCE3E1;color:var(--red-600);}
+  .sev-tag.medium{background:var(--orange-100);color:var(--orange-600);}
+  .btn-fix{background:none;border:none;color:var(--blue-600);font-weight:700;font-size:12.5px;cursor:pointer;padding:0;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--black-900);color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:500;
+    box-shadow:var(--shadow-3);opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:999;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:1100px){
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .panels-grid{grid-template-columns:1fr;}
+    .insights-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:720px){
+    .sidebar{display:none;}
+    .stat-grid{grid-template-columns:1fr;}
+    .topbar{flex-wrap:wrap;padding:12px 16px;}
+    .content{padding:20px 16px 40px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand-row">
+      <div class="brand-mark">
+        <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 L20 6 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V6 Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div class="brand-text">
+          <div class="name">Site Pilot</div>
+          <div class="plan-pill">FREE PLAN</div>
+        </div>
+      </div>
+      <button class="collapse-btn" title="Collapse sidebar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <nav class="nav-scroll">
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg>
+        Websites
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-7"/></svg>
+        Reports<span class="lock">🔒</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+        AI Insights
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Performance<span class="lock">🔒</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        SEO<span class="lock">🔒</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="1.6"/><path d="M12 7v6M6 21l4-8M18 21l-4-8M6 12l6 1 6-1"/></svg>
+        Accessibility
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/></svg>
+        Security<span class="lock">🔒</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        Mobile<span class="lock">🔒</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/></svg>
+        PDF Reports<span class="lock">🔒</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="upsell-card">
+        <h4>SITE PILOT PRO</h4>
+        <p>Get unlimited audits, deep AI recommendations, and PDF exports.</p>
+        <button>Upgrade Now</button>
+      </div>
+      <div class="account-row">
+        <div class="avatar" style="background-image:url('https://i.pravatar.cc/64?img=13');"></div>
+        <div>
+          <div class="name">Indrajit Paul</div>
+          <div class="email">indrajit.paul@codecloud…</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <div class="topbar">
+      <div class="site-select">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg>
+        example.com
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="url-input-wrap">
+        <input class="url-input" id="url-input" type="text" value="https://example.com">
+      </div>
+      <button class="btn-audit" id="audit-btn" onclick="runAudit()">Audit Website</button>
+      <div class="topbar-spacer"></div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      </button>
+      <button class="icon-btn" title="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="badge-dot"></span>
+      </button>
+      <div class="avatar" style="width:34px;height:34px;background-image:url('https://i.pravatar.cc/64?img=13');"></div>
+    </div>
+
+    <div class="content">
+      <div class="page-head">
+        <h1>Dashboard Overview</h1>
+        <p>Monitor and audit your website's performance, SEO, accessibility, and security.</p>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon" style="background:var(--blue-100);color:var(--blue-600);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+            </div>
+            <div class="stat-title">Overall Score</div>
+          </div>
+          <div class="stat-value">92<span>/100</span></div>
+          <div class="stat-delta up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 15l6-6 4 4 6-8"/></svg>
+            +2.4% from last week
+          </div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:92%;background:var(--blue-600);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon" style="background:var(--purple-100);color:var(--purple-600);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-4M9 3h6"/></svg>
+            </div>
+            <div class="stat-title">Performance</div>
+          </div>
+          <div class="stat-value">89</div>
+          <div class="stat-delta up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 15l6-6 4 4 6-8"/></svg>
+            +1.1% from last week
+          </div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:89%;background:var(--purple-600);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon" style="background:var(--orange-100);color:var(--orange-600);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            </div>
+            <div class="stat-title">SEO</div>
+          </div>
+          <div class="stat-value">84</div>
+          <div class="stat-delta down">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 9l6 6 4-4 6 8"/></svg>
+            -0.5% from last week
+          </div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:84%;background:linear-gradient(90deg,var(--orange-600),#FF3D1A);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon" style="background:var(--gray-100);color:var(--black-900);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="1.6"/><path d="M12 7v6M6 21l4-8M18 21l-4-8M6 12l6 1 6-1"/></svg>
+            </div>
+            <div class="stat-title">Accessibility</div>
+          </div>
+          <div class="stat-value">95</div>
+          <div class="stat-delta up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 15l6-6 4 4 6-8"/></svg>
+            +4.2% from last week
+          </div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:95%;background:var(--black-900);"></div></div>
+        </div>
+      </div>
+
+      <!-- Row: chart + assistant -->
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Performance Core Vitals</h3>
+              <p>Real-user monitoring and simulated audit data over time.</p>
+            </div>
+            <select class="period"><option>Last 7 Days</option><option>Last 30 Days</option></select>
+          </div>
+          <svg viewBox="0 0 640 240" width="100%" height="230" style="margin-top:8px;">
+            <g stroke="var(--border)" stroke-width="1">
+              <line x1="0" y1="20" x2="620" y2="20"/>
+              <line x1="0" y1="70" x2="620" y2="70"/>
+              <line x1="0" y1="120" x2="620" y2="120"/>
+              <line x1="0" y1="170" x2="620" y2="170"/>
+              <line x1="0" y1="196" x2="620" y2="196"/>
+            </g>
+            <g font-family="Inter" font-size="10.5" fill="var(--text-tertiary)" text-anchor="end">
+              <text x="-4" y="24">2.6</text><text x="-4" y="74">1.95</text><text x="-4" y="124">1.3</text><text x="-4" y="174">0.65</text><text x="-4" y="200">0</text>
+            </g>
+            <polyline fill="none" stroke="var(--blue-600)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+              points="10,42 105,55 200,26 295,72 390,60 485,75 610,90"/>
+            <polyline fill="none" stroke="var(--orange-500)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+              points="10,80 105,92 200,72 295,105 390,88 485,110 610,124"/>
+            <polyline fill="none" stroke="var(--purple-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              points="10,192 105,193 200,191 295,193 390,192 485,193 610,192"/>
+            <g font-family="Inter" font-size="11" fill="var(--text-secondary)">
+              <text x="4" y="216">Mon</text><text x="98" y="216">Tue</text><text x="192" y="216">Wed</text>
+              <text x="288" y="216">Thu</text><text x="382" y="216">Fri</text><text x="476" y="216">Sat</text><text x="596" y="216">Sun</text>
+            </g>
+          </svg>
+          <div class="chart-legend">
+            <div class="item"><span class="dot" style="background:var(--blue-600);"></span>LCP (Largest Contentful Paint)</div>
+            <div class="item"><span class="dot" style="background:var(--purple-600);"></span>CLS (Cumulative Layout Shift)</div>
+            <div class="item"><span class="dot" style="background:var(--orange-500);"></span>FCP (First Contentful Paint)</div>
+          </div>
+        </div>
+
+        <div class="panel assistant-panel">
+          <div class="assistant-head">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9 13h.01M15 13h.01"/></svg></div>
+            <div>
+              <div class="t">AI Audit Assistant</div>
+              <div class="s">example.com</div>
+            </div>
+          </div>
+          <div class="assistant-body" id="assistant-body">
+            <div class="msg bot">Hello! I've analyzed example.com. How can I help improve your audit scores today?</div>
+            <div class="msg user">How can I improve my SEO score?</div>
+            <div class="msg bot">To improve your SEO score from 84 to 90+, focus on: optimizing meta descriptions for 4 pages, fixing 3 broken internal links, and adding alt text to main hero images.</div>
+          </div>
+          <div class="assistant-input">
+            <input id="assistant-text" placeholder="Ask how to fix SEO, performance…" onkeydown="if(event.key==='Enter')sendMsg()">
+            <button onclick="sendMsg()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row: issues + preview -->
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="issues-head">
+            <div>
+              <h3 style="font-family:var(--font-display);font-size:16.5px;margin:0;">Identified Issues</h3>
+              <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-secondary);">3 issues found across all audit categories.</p>
+            </div>
+            <button class="btn-export" onclick="exportCsv()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+              Export CSV
+            </button>
+          </div>
+          <table class="issues">
+            <thead>
+              <tr><th>Priority</th><th>Category</th><th>Issue</th><th>Page</th><th>Impact</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="priority-pill high">HIGH</span></td>
+                <td>Performance</td>
+                <td class="issue-name">Slow server response time</td>
+                <td><a class="page-link" href="#">/home</a></td>
+                <td class="impact">-14 pts</td>
+              </tr>
+              <tr>
+                <td><span class="priority-pill medium">MEDIUM</span></td>
+                <td>SEO</td>
+                <td class="issue-name">Missing meta description</td>
+                <td><a class="page-link" href="#">/about-us</a></td>
+                <td class="impact">-8 pts</td>
+              </tr>
+              <tr>
+                <td><span class="priority-pill low">LOW</span></td>
+                <td>Accessibility</td>
+                <td class="issue-name">Low color contrast ratio</td>
+                <td><a class="page-link" href="#">/contact</a></td>
+                <td class="impact neutral">-3 pts</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel preview-panel">
+          <div class="panel-head">
+            <h3>Preview: example.com</h3>
+            <div class="live-badge"><span class="pulse"></span>Live DOM</div>
+          </div>
+          <div class="preview-box">
+            <img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=600&q=80" alt="Site preview">
+          </div>
+          <div class="preview-foot">
+            <span class="scan-time">Last scan: <span id="scan-time">Just now</span></span>
+            <a href="#">View Full Snapshot
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Insights & Fixes -->
+      <div class="panel insights-panel">
+        <div class="insights-head">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>
+          <div>
+            <h3>AI Insights &amp; Fixes</h3>
+            <p>Recommended actions to optimize your page health scores.</p>
+          </div>
+        </div>
+        <div class="insights-grid">
+          <div class="fix-row">
+            <div class="fix-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg></div>
+            <div class="fix-text">
+              <div class="t">Compress hero image</div>
+              <div class="d">Save up to 1.2MB of payload</div>
+            </div>
+            <div class="fix-actions">
+              <span class="sev-tag critical">CRITICAL</span>
+              <button class="btn-fix" onclick="fixNow(this)">Fix Now</button>
+            </div>
+          </div>
+          <div class="fix-row">
+            <div class="fix-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 6 3 12 8 18"/><polyline points="16 6 21 12 16 18"/></svg></div>
+            <div class="fix-text">
+              <div class="t">Reduce unused JavaScript</div>
+              <div class="d">Removes 400kb from main thread</div>
+            </div>
+            <div class="fix-actions">
+              <button class="btn-fix" onclick="fixNow(this)">Fix Now</button>
+            </div>
+          </div>
+          <div class="fix-row">
+            <div class="fix-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div class="fix-text">
+              <div class="t">Enable GZIP compression</div>
+              <div class="d">Improves Time to First Byte</div>
+            </div>
+            <div class="fix-actions">
+              <span class="sev-tag medium">MEDIUM</span>
+              <button class="btn-fix" onclick="fixNow(this)">Fix Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(text){
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+function runAudit(){
+  const btn = document.getElementById('audit-btn');
+  const original = btn.textContent;
+  btn.textContent = 'Auditing…';
+  btn.disabled = true;
+  setTimeout(()=>{
+    btn.textContent = original;
+    btn.disabled = false;
+    document.getElementById('scan-time').textContent = 'Just now';
+    showToast('Audit complete — scores refreshed');
+  }, 1400);
+}
+
+function exportCsv(){
+  showToast('Exporting issues to CSV…');
+}
+
+function fixNow(btn){
+  const row = btn.closest('.fix-row');
+  btn.textContent = 'Fixed';
+  btn.style.color = 'var(--green-600)';
+  btn.disabled = true;
+  showToast('Fix applied — re-run an audit to see the score change');
+}
+
+function sendMsg(){
+  const input = document.getElementById('assistant-text');
+  const body = document.getElementById('assistant-body');
+  if(!input.value.trim()) return;
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.textContent = input.value;
+  body.appendChild(userMsg);
+  input.value = '';
+  body.scrollTop = body.scrollHeight;
+  setTimeout(()=>{
+    const botMsg = document.createElement('div');
+    botMsg.className = 'msg bot';
+    botMsg.textContent = 'Good question — start with the highest-impact fix first: compressing the hero image will recover the most points with the least effort.';
+    body.appendChild(botMsg);
+    body.scrollTop = body.scrollHeight;
+  }, 700);
+}
+
+function toggleTheme(){
+  showToast('Dark mode coming soon');
+}
+</script>
+</body>
+</html>

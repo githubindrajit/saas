@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Beacon — Website Health Monitoring</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Primitive tokens */
+    --navy-950:#0A0F1E;
+    --navy-900:#111827;
+    --navy-800:#1B2436;
+    --navy-700:#28334A;
+    --navy-500:#4B5875;
+    --navy-300:#8993A8;
+    --navy-100:#D8DDE6;
+    --navy-50:#F2F4F8;
+    --white:#FFFFFF;
+
+    --amber-600:#B45F06;
+    --amber-500:#E08E0B;
+    --amber-100:#FCEACB;
+
+    --emerald-600:#0E7A56;
+    --emerald-500:#12966B;
+    --emerald-100:#D7F3E7;
+
+    --red-600:#B3261E;
+    --red-500:#D64541;
+    --red-100:#FBE1DF;
+
+    --blue-600:#1D4ED8;
+    --blue-100:#E1E9FE;
+
+    /* Semantic */
+    --bg-app:var(--navy-50);
+    --bg-surface:var(--white);
+    --bg-sunken:#EBEEF4;
+    --border-subtle:#E3E7EF;
+    --border-strong:var(--navy-100);
+    --text-primary:var(--navy-900);
+    --text-secondary:var(--navy-500);
+    --text-inverse:var(--white);
+    --brand:var(--navy-900);
+    --accent:var(--amber-500);
+
+    --radius-sm:4px;
+    --radius-md:8px;
+    --radius-lg:12px;
+    --radius-xl:16px;
+
+    --shadow-1:0 1px 2px rgba(16,24,40,0.06);
+    --shadow-2:0 4px 12px rgba(16,24,40,0.08);
+    --shadow-3:0 12px 32px rgba(16,24,40,0.14);
+
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+
+  [data-theme="dark"]{
+    --bg-app:var(--navy-950);
+    --bg-surface:var(--navy-900);
+    --bg-sunken:#0D1424;
+    --border-subtle:#232D42;
+    --border-strong:#2E3A54;
+    --text-primary:#EEF1F7;
+    --text-secondary:#93A0B8;
+    --text-inverse:var(--navy-950);
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--font-body);background:var(--bg-app);color:var(--text-primary); transition:background .2s ease,color .2s ease;}
+  button{font-family:inherit;}
+  ::selection{background:var(--amber-100);}
+
+  /* ---------- Utility ---------- */
+  .mono{font-family:var(--font-mono);}
+  .hidden{display:none !important;}
+
+  /* ---------- LOGIN VIEW ---------- */
+  #login-view{
+    min-height:100vh;
+    display:flex;
+    align-items:stretch;
+  }
+  .login-side{
+    flex:1;
+    background:radial-gradient(circle at 30% 20%, #1B2436 0%, var(--navy-950) 65%);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:48px;
+    color:var(--white);
+  }
+  .radar-rings{
+    position:absolute;
+    right:-120px;
+    top:50%;
+    transform:translateY(-50%);
+    width:520px;
+    height:520px;
+  }
+  .radar-rings circle{
+    fill:none;
+    stroke:rgba(224,142,11,0.18);
+    stroke-width:1;
+  }
+  .radar-rings .sweep{
+    transform-origin:260px 260px;
+    animation:sweep 6s linear infinite;
+  }
+  @keyframes sweep{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce){ .radar-rings .sweep{animation:none;} }
+
+  .brand-mark{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:20px;position:relative;z-index:2;}
+  .brand-mark .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(224,142,11,0.25);}
+
+  .login-side blockquote{
+    max-width:420px;
+    font-family:var(--font-display);
+    font-size:28px;
+    line-height:1.35;
+    font-weight:500;
+    position:relative;z-index:2;
+    margin:0;
+  }
+  .login-side .attribution{color:var(--navy-300);font-size:14px;margin-top:16px;font-family:var(--font-body);}
+
+  .login-form-side{
+    width:460px;
+    flex-shrink:0;
+    background:var(--bg-surface);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px;
+  }
+  .login-card{width:100%;max-width:340px;}
+  .login-card h1{font-family:var(--font-display);font-size:24px;margin:0 0 6px;}
+  .login-card p.sub{color:var(--text-secondary);font-size:14px;margin:0 0 28px;}
+
+  .oauth-row{display:flex;gap:10px;margin-bottom:20px;}
+  .oauth-btn{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--border-strong);
+    background:var(--bg-surface);color:var(--text-primary);font-size:13px;font-weight:500;cursor:pointer;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .oauth-btn:hover{border-color:var(--navy-300);}
+  .oauth-btn:active{transform:scale(0.98);}
+
+  .divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text-secondary);font-size:11px;letter-spacing:.06em;text-transform:uppercase;}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border-subtle);}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;}
+  .field input{
+    width:100%;padding:10px 12px;border-radius:var(--radius-md);border:1px solid var(--border-strong);
+    background:var(--bg-surface);color:var(--text-primary);font-size:14px;outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus{border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(27,36,54,0.12);}
+  [data-theme="dark"] .field input:focus{box-shadow:0 0 0 3px rgba(224,142,11,0.18);}
+
+  .row-between{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:20px;}
+  .row-between a{color:var(--navy-700);text-decoration:none;font-weight:500;}
+  [data-theme="dark"] .row-between a{color:var(--amber-500);}
+
+  .btn-primary{
+    width:100%;padding:11px 16px;border-radius:var(--radius-md);border:none;
+    background:var(--navy-900);color:var(--white);font-size:14px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .15s ease, transform .15s ease;
+  }
+  [data-theme="dark"] .btn-primary{background:var(--amber-500);color:var(--navy-950);}
+  .btn-primary:hover{background:var(--navy-700);}
+  [data-theme="dark"] .btn-primary:hover{background:var(--amber-600);}
+  .btn-primary:active{transform:scale(0.98);}
+  .btn-primary:disabled{opacity:.75;cursor:default;}
+
+  .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .footer-link{text-align:center;font-size:13px;color:var(--text-secondary);margin-top:22px;}
+  .footer-link a{color:var(--navy-900);font-weight:600;text-decoration:none;}
+  [data-theme="dark"] .footer-link a{color:var(--amber-500);}
+
+  /* ---------- DASHBOARD VIEW ---------- */
+  #dashboard-view{display:flex;min-height:100vh;}
+  .sidebar{
+    width:236px;flex-shrink:0;background:var(--bg-surface);border-right:1px solid var(--border-subtle);
+    padding:20px 14px;display:flex;flex-direction:column;
+  }
+  .sidebar .brand-mark{color:var(--text-primary);margin-bottom:6px;padding:0 8px;}
+  .plan-pill{
+    margin:2px 8px 22px;padding:3px 8px;font-size:10px;font-weight:700;letter-spacing:.05em;
+    border-radius:999px;background:var(--bg-sunken);color:var(--text-secondary);width:fit-content;
+  }
+  .nav-group{display:flex;flex-direction:column;gap:2px;margin-bottom:18px;}
+  .nav-label{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--text-secondary);text-transform:uppercase;padding:0 10px;margin:6px 0;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);
+    color:var(--text-secondary);font-size:13.5px;font-weight:500;cursor:pointer;text-decoration:none;
+    transition:background .12s ease, color .12s ease;
+  }
+  .nav-item:hover{background:var(--bg-sunken);color:var(--text-primary);}
+  .nav-item.active{background:var(--navy-900);color:var(--white);}
+  [data-theme="dark"] .nav-item.active{background:var(--amber-500);color:var(--navy-950);}
+  .nav-item .icon{width:16px;height:16px;flex-shrink:0;}
+  .nav-item .lock{margin-left:auto;font-size:11px;color:var(--text-secondary);}
+
+  .upsell-card{
+    margin-top:auto;padding:16px;border-radius:var(--radius-lg);
+    background:linear-gradient(160deg, var(--navy-900), var(--navy-700));
+    color:var(--white);
+  }
+  .upsell-card h4{margin:0 0 6px;font-family:var(--font-display);font-size:14px;}
+  .upsell-card p{margin:0 0 12px;font-size:12px;color:var(--navy-300);line-height:1.5;}
+  .upsell-card button{
+    width:100%;padding:8px;border:none;border-radius:var(--radius-md);
+    background:var(--accent);color:var(--navy-950);font-weight:600;font-size:12.5px;cursor:pointer;
+  }
+
+  .account-row{display:flex;align-items:center;gap:10px;padding:10px;margin-top:12px;border-top:1px solid var(--border-subtle);}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--navy-700);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+  .account-row .name{font-size:13px;font-weight:600;}
+  .account-row .email{font-size:11px;color:var(--text-secondary);}
+
+  .main{flex:1;min-width:0;}
+  .topbar{
+    display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid var(--border-subtle);
+    background:var(--bg-surface);
+  }
+  .site-select{
+    display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border-strong);
+    border-radius:var(--radius-md);font-size:13px;font-weight:500;cursor:pointer;
+  }
+  .url-input{
+    flex:1;max-width:480px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-md);
+    font-size:13px;color:var(--text-secondary);background:var(--bg-sunken);
+  }
+  .btn-scan{
+    padding:8px 16px;border-radius:var(--radius-md);border:none;background:var(--navy-900);color:#fff;
+    font-size:13px;font-weight:600;cursor:pointer;
+  }
+  [data-theme="dark"] .btn-scan{background:var(--amber-500);color:var(--navy-950);}
+  .topbar-spacer{flex:1;}
+  .icon-btn{
+    width:34px;height:34px;border-radius:var(--radius-md);border:1px solid transparent;background:transparent;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);position:relative;
+  }
+  .icon-btn:hover{background:var(--bg-sunken);}
+  .badge-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red-500);border:1.5px solid var(--bg-surface);}
+
+  .content{padding:28px;max-width:1240px;}
+  .page-head{margin-bottom:22px;}
+  .page-head h1{font-family:var(--font-display);font-size:24px;margin:0 0 4px;}
+  .page-head p{margin:0;color:var(--text-secondary);font-size:14px;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}
+  .stat-card{
+    background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);
+    padding:18px;box-shadow:var(--shadow-1);
+  }
+  .stat-top{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .stat-icon{width:30px;height:30px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .stat-title{font-size:13px;font-weight:600;color:var(--text-secondary);}
+  .stat-value{font-family:var(--font-mono);font-size:30px;font-weight:600;line-height:1;margin-bottom:8px;}
+  .stat-value span{font-size:14px;color:var(--text-secondary);font-family:var(--font-body);font-weight:500;}
+  .stat-delta{font-size:12px;font-weight:600;margin-bottom:12px;}
+  .stat-delta.up{color:var(--emerald-600);}
+  .stat-delta.down{color:var(--red-600);}
+  .stat-bar-track{height:5px;background:var(--bg-sunken);border-radius:999px;overflow:hidden;}
+  .stat-bar-fill{height:100%;border-radius:999px;}
+
+  .panel-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;}
+  .panel{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-1);}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .panel-head h3{font-family:var(--font-display);font-size:15px;margin:0;}
+  .panel-head p{margin:2px 0 0;font-size:12.5px;color:var(--text-secondary);}
+  select.period{border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:6px 10px;font-size:12.5px;background:var(--bg-surface);color:var(--text-primary);}
+
+  .issues-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .issue-row{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:var(--radius-md);background:var(--bg-sunken);}
+  .sev-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+  .sev-dot.high{background:var(--red-500);}
+  .sev-dot.med{background:var(--amber-500);}
+  .sev-dot.low{background:var(--blue-600);}
+  .issue-row .t{font-size:13px;font-weight:600;}
+  .issue-row .d{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+
+  /* Health gauge - signature element */
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;}
+  .gauge-label{font-size:12px;color:var(--text-secondary);margin-top:10px;}
+  .gauge-score{font-family:var(--font-mono);font-size:13px;color:var(--text-secondary);margin-top:2px;}
+
+  /* Assistant */
+  .assistant{
+    position:fixed;bottom:24px;right:24px;width:320px;background:var(--bg-surface);
+    border:1px solid var(--border-subtle);border-radius:var(--radius-lg);box-shadow:var(--shadow-3);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .assistant-head{background:var(--navy-900);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px;}
+  [data-theme="dark"] .assistant-head{background:var(--amber-500);color:var(--navy-950);}
+  .assistant-head .t{font-size:13px;font-weight:700;font-family:var(--font-display);}
+  .assistant-head .s{font-size:11px;opacity:.75;}
+  .assistant-body{padding:12px;display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;}
+  .msg{max-width:85%;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:10px;}
+  .msg.bot{background:var(--bg-sunken);align-self:flex-start;}
+  .msg.user{background:var(--navy-900);color:#fff;align-self:flex-end;}
+  [data-theme="dark"] .msg.user{background:var(--amber-500);color:var(--navy-950);}
+  .assistant-input{display:flex;gap:6px;padding:10px;border-top:1px solid var(--border-subtle);}
+  .assistant-input input{flex:1;border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:7px 10px;font-size:12.5px;background:var(--bg-app);color:var(--text-primary);}
+  .assistant-input button{width:32px;border:none;border-radius:var(--radius-md);background:var(--navy-900);color:#fff;cursor:pointer;}
+  [data-theme="dark"] .assistant-input button{background:var(--amber-500);color:var(--navy-950);}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN VIEW ================= -->
+<div id="login-view">
+  <div class="login-side">
+    <div class="brand-mark"><span class="dot"></span> Beacon</div>
+    <svg class="radar-rings" viewBox="0 0 520 520">
+      <circle cx="260" cy="260" r="80"/>
+      <circle cx="260" cy="260" r="150"/>
+      <circle cx="260" cy="260" r="220"/>
+      <g class="sweep"><path d="M260 260 L260 40 A220 220 0 0 1 420 130 Z" fill="rgba(224,142,11,0.10)"/></g>
+    </svg>
+    <div>
+      <blockquote>"We went from finding out about outages in customer tickets to fixing them before anyone noticed."</blockquote>
+      <div class="attribution">— Head of Engineering, mid-market retailer</div>
+    </div>
+  </div>
+  <div class="login-form-side">
+    <div class="login-card">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to keep watch over your sites.</p>
+
+      <div class="oauth-row">
+        <button class="oauth-btn" onclick="fakeOAuth('Google')">
+          <svg width="15" height="15" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4c-7.5 0-13.9 4.2-17.2 10.4z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.1-5.1l-6.5-5.5C29.5 35 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8l-6.6 5.1C9.9 39.6 16.4 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H24v8h11.3c-.8 2.3-2.2 4.2-4 5.6l6.5 5.5C41.5 36.6 44 30.8 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
+          Google
+        </button>
+        <button class="oauth-btn" onclick="fakeOAuth('GitHub')">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </button>
+      </div>
+      <div class="divider">or continue with</div>
+
+      <div class="field">
+        <label>Email address</label>
+        <input id="email" type="email" placeholder="name@company.com" value="jordan@northgate.io">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="••••••••" value="••••••••••">
+      </div>
+      <div class="row-between">
+        <label style="display:flex;align-items:center;gap:6px;color:var(--text-secondary);"><input type="checkbox" checked> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <button class="btn-primary" id="signin-btn" onclick="signIn()">Sign in</button>
+      <div class="footer-link">Don't have an account? <a href="#">Start free trial</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD VIEW ================= -->
+<div id="dashboard-view" class="hidden">
+  <aside class="sidebar">
+    <div class="brand-mark"><span class="dot"></span> Beacon</div>
+    <div class="plan-pill">GROWTH PLAN</div>
+
+    <div class="nav-group">
+      <div class="nav-item active">◧ Dashboard</div>
+      <div class="nav-item">⌗ Sites</div>
+      <div class="nav-item">▤ Reports</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Monitoring</div>
+      <div class="nav-item">◔ Performance</div>
+      <div class="nav-item">⌕ SEO</div>
+      <div class="nav-item">♿ Accessibility</div>
+      <div class="nav-item">▣ Security <span class="lock">🔒</span></div>
+      <div class="nav-item">✦ AI Insights <span class="lock">🔒</span></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Workspace</div>
+      <div class="nav-item">◷ Activity Log</div>
+      <div class="nav-item">⚙ Settings</div>
+    </div>
+
+    <div class="upsell-card">
+      <h4>Go unlimited</h4>
+      <p>Unlock security scans, AI fix suggestions, and unlimited PDF exports.</p>
+      <button>Upgrade to Pro</button>
+    </div>
+    <div class="account-row">
+      <div class="avatar">JR</div>
+      <div>
+        <div class="name">Jordan Reyes</div>
+        <div class="email">jordan@northgate.io</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="site-select">🌐 northgate.io ⌄</div>
+      <div class="url-input">https://northgate.io</div>
+      <button class="btn-scan" onclick="rescan()">Scan now</button>
+      <div class="topbar-spacer"></div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">◐</button>
+      <button class="icon-btn" title="Notifications">🔔<span class="badge-dot"></span></button>
+      <div class="avatar" style="width:32px;height:32px;">JR</div>
+    </div>
+
+    <div class="content">
+      <div class="page-head">
+        <h1>Dashboard overview</h1>
+        <p>Last full scan of northgate.io completed 14 minutes ago.</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon" style="background:var(--navy-900);color:#fff;">◧</div><div class="stat-title">Overall health</div></div>
+          <div class="stat-value">92<span>/100</span></div>
+          <div class="stat-delta up">▲ 2.4% vs last week</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:92%;background:var(--navy-900);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon" style="background:var(--blue-100);color:var(--blue-600);">◔</div><div class="stat-title">Performance</div></div>
+          <div class="stat-value">89</div>
+          <div class="stat-delta up">▲ 1.1% vs last week</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:89%;background:var(--blue-600);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon" style="background:var(--amber-100);color:var(--amber-600);">⌕</div><div class="stat-title">SEO</div></div>
+          <div class="stat-value">84</div>
+          <div class="stat-delta down">▼ 0.5% vs last week</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:84%;background:var(--amber-500);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><div class="stat-icon" style="background:var(--emerald-100);color:var(--emerald-600);">♿</div><div class="stat-title">Accessibility</div></div>
+          <div class="stat-value">95</div>
+          <div class="stat-delta up">▲ 4.2% vs last week</div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:95%;background:var(--emerald-600);"></div></div>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Core Web Vitals</h3>
+              <p>Real-user monitoring, last 7 days</p>
+            </div>
+            <select class="period"><option>Last 7 days</option><option>Last 30 days</option></select>
+          </div>
+          <svg viewBox="0 0 640 220" width="100%" height="220" style="margin-top:10px;">
+            <g stroke="var(--border-subtle)" stroke-width="1">
+              <line x1="30" y1="10" x2="30" y2="190"/>
+              <line x1="30" y1="190" x2="620" y2="190"/>
+            </g>
+            <polyline fill="none" stroke="var(--navy-900)" stroke-width="2.5"
+              points="30,70 120,55 210,80 300,45 390,60 480,50 570,72"/>
+            <polyline fill="none" stroke="var(--amber-500)" stroke-width="2.5"
+              points="30,120 120,110 210,95 300,115 390,100 480,108 570,118"/>
+            <polyline fill="none" stroke="var(--emerald-500)" stroke-width="2"
+              points="30,170 120,168 210,172 300,166 390,169 480,167 570,171"/>
+            <g font-family="Inter" font-size="11" fill="var(--text-secondary)">
+              <text x="26" y="205">Mon</text><text x="116" y="205">Tue</text><text x="206" y="205">Wed</text>
+              <text x="296" y="205">Thu</text><text x="386" y="205">Fri</text><text x="476" y="205">Sat</text><text x="560" y="205">Sun</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h3>Site health</h3><p>northgate.io</p></div></div>
+          <div class="gauge-wrap">
+            <svg width="150" height="150" viewBox="0 0 150 150">
+              <circle cx="75" cy="75" r="62" fill="none" stroke="var(--bg-sunken)" stroke-width="12"/>
+              <circle cx="75" cy="75" r="62" fill="none" stroke="var(--navy-900)" stroke-width="12"
+                stroke-dasharray="389.5" stroke-dashoffset="31" stroke-linecap="round"
+                transform="rotate(-90 75 75)"/>
+              <text x="75" y="70" text-anchor="middle" font-family="IBM Plex Mono" font-size="30" font-weight="600" fill="var(--text-primary)">92</text>
+              <text x="75" y="90" text-anchor="middle" font-family="Inter" font-size="11" fill="var(--text-secondary)">/ 100</text>
+            </svg>
+            <div class="gauge-label">3 issues need attention</div>
+          </div>
+          <div class="issues-list">
+            <div class="issue-row"><div class="sev-dot high"></div><div><div class="t">4 pages missing meta descriptions</div><div class="d">SEO · High impact</div></div></div>
+            <div class="issue-row"><div class="sev-dot med"></div><div><div class="t">3 broken internal links found</div><div class="d">SEO · Medium impact</div></div></div>
+            <div class="issue-row"><div class="sev-dot low"></div><div><div class="t">Hero image missing alt text</div><div class="d">Accessibility · Low impact</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="assistant">
+    <div class="assistant-head">
+      <div>
+        <div class="t">Beacon Assistant</div>
+        <div class="s">northgate.io</div>
+      </div>
+    </div>
+    <div class="assistant-body" id="assistant-body">
+      <div class="msg bot">Hi Jordan — I looked over northgate.io. Overall health is 92. Want a fix plan for the SEO drop?</div>
+    </div>
+    <div class="assistant-input">
+      <input id="assistant-text" placeholder="Ask how to fix an issue…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function fakeOAuth(provider){
+  const banner = document.createElement('div');
+  banner.textContent = 'Connecting to ' + provider + '…';
+  banner.style.cssText = 'position:fixed;top:16px;right:16px;background:#fff;border:1px solid #e5e7eb;padding:10px 16px;border-radius:8px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.1);z-index:999;';
+  document.body.appendChild(banner);
+  setTimeout(()=>{ banner.remove(); showDashboard(); }, 1100);
+}
+
+function signIn(){
+  const btn = document.getElementById('signin-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Signing in…';
+  setTimeout(showDashboard, 1000);
+}
+
+function showDashboard(){
+  document.getElementById('login-view').classList.add('hidden');
+  document.getElementById('dashboard-view').classList.remove('hidden');
+}
+
+function toggleTheme(){
+  const root = document.documentElement;
+  root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+function rescan(){
+  const btn = event.target;
+  const original = btn.textContent;
+  btn.textContent = 'Scanning…';
+  btn.disabled = true;
+  setTimeout(()=>{ btn.textContent = original; btn.disabled = false; }, 1400);
+}
+
+function sendMsg(){
+  const input = document.getElementById('assistant-text');
+  const body = document.getElementById('assistant-body');
+  if(!input.value.trim()) return;
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.textContent = input.value;
+  body.appendChild(userMsg);
+  const q = input.value;
+  input.value = '';
+  body.scrollTop = body.scrollHeight;
+  setTimeout(()=>{
+    const botMsg = document.createElement('div');
+    botMsg.className = 'msg bot';
+    botMsg.textContent = 'To improve your SEO score, start with the 4 pages missing meta descriptions — that alone should recover about 3–4 points.';
+    body.appendChild(botMsg);
+    body.scrollTop = body.scrollHeight;
+  }, 700);
+}
+</script>
+</body>
+</html>

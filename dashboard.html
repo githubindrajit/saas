@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SitePilot Workspace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Dashboard specific layout and components */
+    .dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Sidebar styles */
+    .sidebar {
+      width: 250px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border-subtle);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface-solid);
+    }
+    
+    .sidebar-header {
+      margin-bottom: 24px;
+    }
+    
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    
+    .logo-container {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-white);
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+    
+    .logo-container svg {
+      width: 18px;
+      height: 18px;
+    }
+    
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    
+    .plan-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      background: var(--primary-glow);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin: 18px 0 6px 10px;
+    }
+    
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+    
+    .nav-link svg {
+      width: 18px;
+      height: 18px;
+      transition: transform var(--transition-fast);
+    }
+    
+    .nav-link:hover {
+      background: var(--bg-sunken);
+      color: var(--text-primary);
+    }
+    
+    .nav-link:hover svg {
+      transform: translateX(1px);
+    }
+    
+    .nav-link.active {
+      background: var(--primary-gradient);
+      color: var(--text-white);
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+    
+    .nav-link.active svg {
+      color: var(--text-white);
+    }
+    
+    .nav-link .lock-icon {
+      margin-left: auto;
+      width: 13px;
+      height: 13px;
+      color: var(--text-tertiary);
+    }
+    .nav-link.active .lock-icon {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Upgrade Banner */
+    .upgrade-box {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      color: var(--text-white);
+      margin-top: auto;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .upgrade-box::after {
+      content: '';
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+      bottom: -20px;
+      right: -20px;
+    }
+    .upgrade-box h4 {
+      font-size: 14px;
+      margin-bottom: 4px;
+      font-family: var(--font-display);
+    }
+    .upgrade-box p {
+      font-size: 11.5px;
+      color: #c7d2fe;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .upgrade-box button {
+      background: #ffffff;
+      color: #312e81;
+      width: 100%;
+      border: none;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--transition-fast);
+    }
+    .upgrade-box button:hover {
+      transform: translateY(-1px);
+    }
+
+    /* User Profile section */
+    .sidebar-footer {
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 16px;
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .profile-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-email {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .btn-signout {
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+    }
+    .btn-signout:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .btn-signout svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Main Area */
+    .main-workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Topbar */
+    .topbar {
+      height: 64px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      background: var(--bg-surface);
+      backdrop-filter: var(--backdrop-blur);
+      -webkit-backdrop-filter: var(--backdrop-blur);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    
+    .search-auditor {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 580px;
+    }
+    
+    .url-selector {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-solid);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    
+    .audit-bar {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    
+    .audit-bar svg {
+      position: absolute;
+      left: 12px;
+      width: 16px;
+      height: 16px;
+      color: var(--text-tertiary);
+    }
+    
+    .audit-input {
+      width: 100%;
+      padding: 9px 12px 9px 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--bg-surface-solid);
+      outline: none;
+      transition: all var(--transition-fast);
+    }
+    .audit-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+    
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .action-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all var(--transition-fast);
+    }
+    .action-btn:hover {
+      background: var(--bg-sunken);
+      color: var(--text-primary);
+    }
+    .action-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    .action-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      border: 1.5px solid var(--bg-surface-solid);
+    }
+    
+    .topbar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid var(--border-strong);
+    }
+
+    /* Content Area */
+    .dashboard-content {
+      padding: 32px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+    
+    .page-header {
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .page-header p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Stat Cards Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    
+    .metric-card {
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 160px;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--transition-normal);
+    }
+    .metric-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+    
+    .metric-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .metric-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    
+    .metric-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .metric-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+    
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: baseline;
+    }
+    .metric-value span {
+      font-size: 14px;
+      font-family: var(--font-body);
+      color: var(--text-tertiary);
+      font-weight: 500;
+      margin-left: 2px;
+    }
+    
+    .metric-trend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .metric-trend svg {
+      width: 12px;
+      height: 12px;
+      stroke-width: 3px;
+    }
+    
+    .progress-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-sunken);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width var(--transition-normal) ease;
+    }
+
+    /* Panels Layout */
+    .panels-row {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    
+    .panel {
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .panel-title-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    .panel-title-area h3 {
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+    .panel-title-area p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    
+    /* Interactive Circular Gauge styling */
+    .gauge-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+      position: relative;
+    }
+    
+    .gauge-svg {
+      transform: rotate(-90deg);
+    }
+    .gauge-bg {
+      fill: none;
+      stroke: var(--bg-sunken);
+      stroke-width: 10;
+    }
+    .gauge-progress {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 377; /* Animate this */
+      transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s ease;
+    }
+    
+    .gauge-text {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .gauge-score {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .gauge-total {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* SVG Chart */
+    .chart-container {
+      position: relative;
+      margin-top: 10px;
+    }
+    .chart-line {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: d 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .chart-line.main-line {
+      stroke: var(--primary);
+      stroke-width: 3px;
+    }
+    .chart-line.sec-line {
+      stroke: var(--warning);
+      stroke-width: 2.5px;
+    }
+    .chart-line.ter-line {
+      stroke: var(--success);
+      stroke-width: 2px;
+    }
+    
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Issues Panel controls */
+    .issues-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    
+    .issues-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      max-width: 260px;
+    }
+    .issues-search svg {
+      position: absolute;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-tertiary);
+    }
+    .issues-search input {
+      width: 100%;
+      padding: 7px 10px 7px 32px;
+      font-size: 12px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-solid);
+      color: var(--text-primary);
+      outline: none;
+    }
+    
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-sunken);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .filter-tab {
+      background: none;
+      border: none;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .filter-tab.active {
+      background: var(--bg-surface-solid);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Issues Table */
+    .issues-table-wrap {
+      overflow-x: auto;
+    }
+    table.issues-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    table.issues-table th {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 10px 14px;
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+    table.issues-table td {
+      padding: 14px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    table.issues-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .sev-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .sev-pill.high { background: var(--danger-bg); color: var(--danger-text); }
+    .sev-pill.medium { background: var(--warning-bg); color: var(--warning-text); }
+    .sev-pill.low { background: var(--bg-sunken); color: var(--text-secondary); }
+    
+    .issue-title {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    
+    .issue-page {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .issue-page:hover {
+      text-decoration: underline;
+    }
+    
+    .issue-impact {
+      font-weight: 700;
+      color: var(--danger);
+    }
+    .issue-impact.neutral {
+      color: var(--text-secondary);
+    }
+    
+    .btn-fix {
+      color: var(--primary);
+      background: none;
+      border: none;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-xs);
+      transition: all var(--transition-fast);
+    }
+    .btn-fix:hover {
+      background: var(--primary-glow);
+    }
+    .btn-fix:disabled {
+      color: var(--text-tertiary);
+      cursor: not-allowed;
+      background: none;
+    }
+
+    /* AI Assistant Panel */
+    .ai-assistant-panel {
+      display: flex;
+      flex-direction: column;
+      height: 480px;
+      padding: 0;
+      overflow: hidden;
+    }
+    .ai-header {
+      background: var(--primary-gradient);
+      color: var(--text-white);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-top-left-radius: var(--radius-lg);
+      border-top-right-radius: var(--radius-lg);
+    }
+    .ai-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ai-avatar svg {
+      width: 18px;
+      height: 18px;
+    }
+    .ai-title h4 {
+      font-size: 14px;
+      font-family: var(--font-display);
+    }
+    .ai-title span {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+    
+    .ai-chat-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-surface-solid);
+    }
+    
+    .chat-msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border-radius: var(--radius-md);
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    .chat-msg.bot {
+      background: var(--bg-sunken);
+      color: var(--text-primary);
+      align-self: flex-start;
+      border-bottom-left-radius: var(--radius-xs);
+    }
+    .chat-msg.user {
+      background: var(--primary);
+      color: var(--text-white);
+      align-self: flex-end;
+      border-bottom-right-radius: var(--radius-xs);
+    }
+    
+    .chat-suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .suggestion-chip {
+      background: var(--bg-sunken);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition-fast);
+    }
+    .suggestion-chip:hover {
+      background: var(--bg-sunken-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    
+    .chat-input-area {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 8px;
+      background: var(--bg-surface-solid);
+    }
+    .chat-input {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 8px 14px;
+      font-size: 12.5px;
+      background: var(--bg-sunken);
+      color: var(--text-primary);
+      outline: none;
+      transition: all var(--transition-fast);
+    }
+    .chat-input:focus {
+      background: var(--bg-surface-solid);
+      border-color: var(--primary);
+    }
+    .chat-send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--text-white);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+    .chat-send-btn:hover {
+      background: var(--primary-hover);
+      transform: scale(1.05);
+    }
+    .chat-send-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Preview Panel */
+    .preview-box {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 4/2.8;
+      background: var(--bg-sunken);
+      position: relative;
+    }
+    .preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+      transition: filter 0.3s ease;
+    }
+    .preview-overlay {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--success-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      backdrop-filter: blur(4px);
+    }
+    .preview-overlay .pulse {
+      width: 6px;
+      height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulseIndicator 1.8s infinite;
+    }
+    @keyframes pulseIndicator {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.3; }
+    }
+    
+    .preview-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .preview-foot a {
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .preview-foot a:hover {
+      text-decoration: underline;
+    }
+
+    /* Modal Overlay for Auditing Simulator */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .audit-modal {
+      width: 440px;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      transform: translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal-overlay.show .audit-modal {
+      transform: translateY(0);
+    }
+    
+    .audit-spinner {
+      margin: 0 auto 20px;
+      width: 56px;
+      height: 56px;
+      border: 4px solid var(--primary-glow);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    .audit-status-step {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      min-height: 20px;
+    }
+    
+    .audit-progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-sunken);
+      border-radius: 99px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    .audit-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--primary-gradient);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* Toast styling */
+    .dashboard-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 999;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-left: 4px solid var(--success);
+    }
+    .dashboard-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .dashboard-toast.info {
+      border-left-color: var(--primary);
+    }
+    .dashboard-toast.success {
+      border-left-color: var(--success);
+    }
+
+    /* Page Route Protection Overlay */
+    .protection-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #090d16;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      font-family: var(--font-body);
+      gap: 16px;
+    }
+    .protection-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-lg);
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.6);
+      animation: pulseGlow 2s infinite;
+    }
+    .protection-logo svg {
+      width: 32px;
+      height: 32px;
+      color: #fff;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      .panels-row {
+        grid-template-columns: 1fr;
+      }
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 768px) {
+      .dashboard-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 16px;
+      }
+      .sidebar-header {
+        margin-bottom: 12px;
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .nav-label {
+        display: none;
+      }
+      .upgrade-box {
+        display: none;
+      }
+      .sidebar-footer {
+        display: none;
+      }
+      .topbar {
+        padding: 0 16px;
+      }
+      .search-auditor {
+        max-width: 280px;
+      }
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+      .dashboard-content {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Route Protection Layer -->
+  <div class="protection-overlay" id="protectionOverlay">
+    <div class="protection-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 2 L20 6 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V6 Z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    <h3 style="font-family: var(--font-display); font-size: 18px;">Checking authorization...</h3>
+  </div>
+
+  <div class="dashboard-layout">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-header">
+          <div class="brand-section">
+            <div class="logo-container">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2 L20 6 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V6 Z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="brand-title">SitePilot</div>
+          </div>
+          <span class="plan-tag">Growth Plan</span>
+        </div>
+
+        <nav>
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+                Workspace
+              </a>
+            </li>
+            <li>
+              <a class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>
+                </svg>
+                Websites
+              </a>
+            </li>
+            
+            <div class="nav-label">Monitoring</div>
+            <li>
+              <a class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v5l3 2"/>
+                </svg>
+                Performance
+              </a>
+            </li>
+            <li>
+              <a class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M21 21l-4.3-4.3"/>
+                </svg>
+                SEO
+              </a>
+            </li>
+            <li>
+              <a class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="4" r="1.6"/>
+                  <path d="M12 7v6M6 21l4-8M18 21l-4-8M6 12l6 1 6-1"/>
+                </svg>
+                Accessibility
+              </a>
+            </li>
+            <li>
+              <a class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/>
+                </svg>
+                Security <svg class="lock-icon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </a>
+            </li>
+            
+            <div class="nav-label">Reports</div>
+            <li>
+              <a class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                PDF Exports <svg class="lock-icon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                Settings
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="upgrade-box">
+          <h4>SitePilot Pro</h4>
+          <p>Get unlimited audits, deep AI recommendations, and PDF exports.</p>
+          <button onclick="upgradePrompt()">Upgrade Workspace</button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="topbar-avatar" id="sidebarAvatar" style="width: 32px; height: 32px;"></div>
+          <div class="profile-info">
+            <div class="profile-name" id="profileName">Loading User...</div>
+            <div class="profile-email" id="profileEmail">user@company.com</div>
+          </div>
+          <button class="btn-signout" onclick="handleSignOut()" title="Sign Out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN workspace ================= -->
+    <main class="main-workspace">
+      <!-- Top Bar -->
+      <div class="topbar">
+        <div class="search-auditor">
+          <select class="url-selector" id="siteSelect" onchange="loadPresetSite(this.value)">
+            <option value="example.com">🌐 example.com</option>
+            <option value="northgate.io">🌐 northgate.io</option>
+            <option value="totalwellness.com">🌐 totalwellness.com</option>
+          </select>
+          <div class="audit-bar">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input class="audit-input" type="text" id="auditInput" value="https://example.com" placeholder="https://domain.com">
+          </div>
+          <button class="btn btn-primary" onclick="startAudit()">Audit Website</button>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="action-btn" onclick="toggleTheme()" title="Toggle Theme">
+            <svg class="sun-icon hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <svg class="moon-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <button class="action-btn" onclick="showNotificationToast()" title="Notifications">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            <span class="action-badge"></span>
+          </button>
+          <div class="topbar-avatar" id="topbarAvatar"></div>
+        </div>
+      </div>
+
+      <!-- Main Panel content -->
+      <div class="dashboard-content">
+        <div class="page-header">
+          <div>
+            <h1>Dashboard Overview</h1>
+            <p>Active auditing and health tracking parameters for <strong id="currentDomain">example.com</strong>.</p>
+          </div>
+          <span style="font-size: 12.5px; font-weight: 600; color: var(--text-secondary);" id="scanTimeInfo">
+            Last audited: Just now
+          </span>
+        </div>
+
+        <!-- 4 Metric Cards -->
+        <div class="metrics-grid">
+          <!-- Overall Health -->
+          <div class="metric-card glass">
+            <div class="metric-header">
+              <span class="metric-title">Overall Score</span>
+              <div class="metric-icon" style="background: var(--primary-glow); color: var(--primary);">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-2.583 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946 2.583 3.42 3.42 0 013.138 3.138 3.42 3.42 0 002.583 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-2.583 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946 2.583 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-2.583 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-2.583-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 002.583-1.946 3.42 3.42 0 013.138-3.138z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="metric-value"><span id="metric-overall">92</span><span>/100</span></div>
+            <div class="metric-trend text-success" id="overall-trend">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7 7 7M12 3v18"/></svg>
+              <span>+2.4% vs last week</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="fill-overall" style="width: 92%; background: var(--primary);"></div>
+            </div>
+          </div>
+
+          <!-- Performance -->
+          <div class="metric-card glass">
+            <div class="metric-header">
+              <span class="metric-title">Performance</span>
+              <div class="metric-icon" style="background: rgba(99, 102, 241, 0.15); color: #6366f1;">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="metric-value" id="metric-performance">89</div>
+            <div class="metric-trend text-success" id="performance-trend">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7 7 7M12 3v18"/></svg>
+              <span>+1.1% vs last week</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="fill-performance" style="width: 89%; background: #6366f1;"></div>
+            </div>
+          </div>
+
+          <!-- SEO -->
+          <div class="metric-card glass">
+            <div class="metric-header">
+              <span class="metric-title">SEO Optimization</span>
+              <div class="metric-icon" style="background: var(--warning-bg); color: var(--warning-text);">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="metric-value" id="metric-seo">84</div>
+            <div class="metric-trend text-danger" id="seo-trend">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 14l-7 7-7-7M12 21V3"/></svg>
+              <span>-0.5% vs last week</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="fill-seo" style="width: 84%; background: var(--warning);"></div>
+            </div>
+          </div>
+
+          <!-- Accessibility -->
+          <div class="metric-card glass">
+            <div class="metric-header">
+              <span class="metric-title">Accessibility</span>
+              <div class="metric-icon" style="background: var(--success-bg); color: var(--success-text);">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>
+                </svg>
+              </div>
+            </div>
+            <div class="metric-value" id="metric-accessibility">95</div>
+            <div class="metric-trend text-success" id="accessibility-trend">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7 7 7M12 3v18"/></svg>
+              <span>+4.2% vs last week</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="fill-accessibility" style="width: 95%; background: var(--success);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div class="panels-row">
+          <!-- Graphic Chart panel -->
+          <div class="panel glass" style="display: flex; flex-direction: column;">
+            <div class="panel-title-area">
+              <div>
+                <h3>Auditing History & Core Vitals</h3>
+                <p>Audited vitals metrics checked daily across workspace.</p>
+              </div>
+              <select class="url-selector" style="padding: 5px 10px;" id="chartPeriod" onchange="updateChartData()">
+                <option value="7">Last 7 Days</option>
+                <option value="30">Last 30 Days</option>
+              </select>
+            </div>
+            
+            <div class="chart-container" style="flex: 1; min-height: 220px; display: flex; align-items: flex-end;">
+              <!-- Responsive SVG Line Chart -->
+              <svg viewBox="0 0 600 220" width="100%" height="220" id="vitalsChart">
+                <g stroke="var(--border-subtle)" stroke-width="1">
+                  <line x1="0" y1="20" x2="600" y2="20"/>
+                  <line x1="0" y1="70" x2="600" y2="70"/>
+                  <line x1="0" y1="120" x2="600" y2="120"/>
+                  <line x1="0" y1="170" x2="600" y2="170"/>
+                  <line x1="0" y1="200" x2="600" y2="200"/>
+                </g>
+                <!-- Line paths with transitions -->
+                <path class="chart-line main-line" id="lcpPath" d="M10,42 L100,55 L190,26 L280,72 L370,60 L460,75 L590,90" />
+                <path class="chart-line sec-line" id="fcpPath" d="M10,80 L100,92 L190,72 L280,105 L370,88 L460,110 L590,124" />
+                <path class="chart-line ter-line" id="clsPath" d="M10,192 L100,193 L190,191 L280,193 L370,192 L460,193 L590,192" />
+                
+                <!-- Chart X labels -->
+                <g font-family="Inter" font-size="10" fill="var(--text-tertiary)" transform="translate(0, 215)">
+                  <text x="10">Mon</text><text x="100">Tue</text><text x="190">Wed</text>
+                  <text x="280">Thu</text><text x="370">Fri</text><text x="460">Sat</text>
+                  <text x="560">Sun</text>
+                </g>
+              </svg>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item"><span class="legend-dot" style="background: var(--primary);"></span>LCP (Largest Contentful Paint)</div>
+              <div class="legend-item"><span class="legend-dot" style="background: var(--warning);"></span>FCP (First Contentful Paint)</div>
+              <div class="legend-item"><span class="legend-dot" style="background: var(--success);"></span>CLS (Cumulative Layout Shift)</div>
+            </div>
+          </div>
+
+          <!-- Circular Health Gauge panel -->
+          <div class="panel glass">
+            <div class="panel-title-area">
+              <div>
+                <h3>Global Quality Gauge</h3>
+                <p>Calculated average of audits.</p>
+              </div>
+            </div>
+            <div class="gauge-container">
+              <svg width="150" height="150" class="gauge-svg">
+                <circle cx="75" cy="75" r="60" class="gauge-bg" />
+                <circle cx="75" cy="75" r="60" class="gauge-progress" id="gaugeCircle" />
+              </svg>
+              <div class="gauge-text">
+                <span class="gauge-score" id="gaugeVal">92</span>
+                <span class="gauge-total">Health Index</span>
+              </div>
+            </div>
+            <div style="text-align: center; font-size: 13px; color: var(--text-secondary); margin-top: 10px;">
+              <span id="issuesSummary">3 issues require optimization</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower Row: issues + preview/ai insights -->
+        <div class="panels-row">
+          <!-- Identified Issues panel -->
+          <div class="panel glass" style="display: flex; flex-direction: column;">
+            <div class="panel-title-area" style="margin-bottom: 8px;">
+              <div>
+                <h3>Identified Performance Issues</h3>
+                <p>Filter or search structural failures on the domain page.</p>
+              </div>
+            </div>
+
+            <div class="issues-toolbar">
+              <div class="issues-search">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text" id="issuesSearchInput" oninput="filterIssues()" placeholder="Search issue title...">
+              </div>
+              
+              <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterCategory('all', this)">All</button>
+                <button class="filter-tab" onclick="filterCategory('performance', this)">Performance</button>
+                <button class="filter-tab" onclick="filterCategory('seo', this)">SEO</button>
+                <button class="filter-tab" onclick="filterCategory('accessibility', this)">Accessibility</button>
+              </div>
+            </div>
+
+            <div class="issues-table-wrap" style="flex: 1;">
+              <table class="issues-table" id="issuesTable">
+                <thead>
+                  <tr>
+                    <th>Priority</th>
+                    <th>Category</th>
+                    <th>Issue Description</th>
+                    <th>Scope</th>
+                    <th>Weight</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="issuesBody">
+                  <!-- Row items rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Preview & AI Assistant Side-by-Side -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <!-- Live Preview -->
+            <div class="panel glass">
+              <div class="panel-title-area">
+                <h3>Live Preview</h3>
+                <span class="preview-overlay"><span class="pulse"></span>Audit Sync</span>
+              </div>
+              <div class="preview-box">
+                <img class="preview-img" id="previewImg" src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=600&q=80" alt="Audited site preview">
+              </div>
+              <div class="preview-foot">
+                <span id="previewUrl">https://example.com</span>
+                <a href="#" onclick="event.preventDefault(); showToast('Snapshot details open', 'info')">
+                  Expand DOM
+                  <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- AI assistant -->
+            <div class="panel glass ai-assistant-panel">
+              <div class="ai-header">
+                <div class="ai-avatar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                </div>
+                <div class="ai-title">
+                  <h4>Audit AI Assistant</h4>
+                  <span>Ready to optimize</span>
+                </div>
+              </div>
+              
+              <div class="ai-chat-body" id="chatBody">
+                <div class="chat-msg bot">
+                  Hello! I am your optimization assistant. I've analyzed your site metrics. How can I help you improve today?
+                </div>
+                
+                <div class="chat-suggestions" id="chatSuggestions">
+                  <button class="suggestion-chip" onclick="handleSuggestionClick('suggest_fixes')">💡 How can I improve my SEO score?</button>
+                  <button class="suggestion-chip" onclick="handleSuggestionClick('improve_speed')">⚡ Explain how to fix performance score</button>
+                </div>
+              </div>
+              
+              <div class="chat-input-area">
+                <input class="chat-input" id="chatInput" type="text" placeholder="Type a message..." onkeydown="if(event.key === 'Enter') sendChatMessage()">
+                <button class="chat-send-btn" onclick="sendChatMessage()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Audit Modal overlay -->
+  <div class="modal-overlay" id="auditModal">
+    <div class="audit-modal glass" style="background: var(--bg-surface-solid);">
+      <div class="audit-spinner"></div>
+      <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 8px;">Analyzing Website Parameters</h3>
+      <p style="font-size: 13px; color: var(--text-secondary);">This may take a moment to evaluate DOM trees and core metrics.</p>
+      
+      <div class="audit-progress-track">
+        <div class="audit-progress-fill" id="auditProgress"></div>
+      </div>
+      
+      <div class="audit-status-step" id="auditStatus">Initializing scan...</div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="dashboard-toast" id="toast">
+    <span id="toastMessage">Workspace updated</span>
+  </div>
+
+  <script>
+    // Route Protection
+    const sessionStr = localStorage.getItem('sitepilot-session');
+    if (!sessionStr) {
+      document.getElementById('protectionOverlay').style.display = 'flex';
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+    } else {
+      document.getElementById('protectionOverlay').style.display = 'none';
+      const session = JSON.parse(sessionStr);
+      
+      // Update header profile details
+      document.getElementById('profileName').textContent = session.name || 'Indrajit Paul';
+      document.getElementById('profileEmail').textContent = session.email || 'indrajit.paul@codeclouds.com';
+      if (session.photoUrl) {
+        document.getElementById('sidebarAvatar').style.backgroundImage = `url('${session.photoUrl}')`;
+        document.getElementById('topbarAvatar').style.backgroundImage = `url('${session.photoUrl}')`;
+      }
+    }
+
+    // App state
+    let activeSite = 'example.com';
+    let activeCategory = 'all';
+    
+    // Initial metric stores
+    const siteData = {
+      'example.com': {
+        overall: 92,
+        performance: 89,
+        seo: 84,
+        accessibility: 95,
+        prevOverall: 89.6,
+        previewImg: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=600&q=80',
+        chartPath1: 'M10,42 L100,55 L190,26 L280,72 L370,60 L460,75 L590,90',
+        chartPath2: 'M10,80 L100,92 L190,72 L280,105 L370,88 L460,110 L590,124',
+        chartPath3: 'M10,192 L100,193 L190,191 L280,193 L370,192 L460,193 L590,192',
+        issues: [
+          { id: 1, priority: 'high', category: 'performance', desc: 'Slow server response time (TTFB)', scope: '/home', impact: '-14 pts' },
+          { id: 2, priority: 'medium', category: 'seo', desc: 'Missing meta description tag', scope: '/about-us', impact: '-8 pts' },
+          { id: 3, priority: 'low', category: 'accessibility', desc: 'Low color contrast ratio on headings', scope: '/contact', impact: '-3 pts' }
+        ]
+      },
+      'northgate.io': {
+        overall: 78,
+        performance: 72,
+        seo: 79,
+        accessibility: 83,
+        prevOverall: 80.4,
+        previewImg: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=600&q=80',
+        chartPath1: 'M10,95 L100,110 L190,95 L280,120 L370,105 L460,98 L590,120',
+        chartPath2: 'M10,120 L100,140 L190,115 L280,150 L370,135 L460,142 L590,154',
+        chartPath3: 'M10,185 L100,186 L190,184 L280,187 L370,185 L460,186 L590,185',
+        issues: [
+          { id: 4, priority: 'high', category: 'performance', desc: 'Uncompressed image files detected', scope: '/gallery', impact: '-18 pts' },
+          { id: 5, priority: 'high', category: 'seo', desc: 'Duplicate title tags across subpages', scope: '/blog/*', impact: '-12 pts' },
+          { id: 6, priority: 'medium', category: 'accessibility', desc: 'Missing alt tags on media files', scope: '/portfolio', impact: '-9 pts' },
+          { id: 7, priority: 'low', category: 'performance', desc: 'Unused JavaScript libraries active', scope: '/home', impact: '-4 pts' }
+        ]
+      },
+      'totalwellness.com': {
+        overall: 96,
+        performance: 94,
+        seo: 98,
+        accessibility: 96,
+        prevOverall: 95.1,
+        previewImg: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&q=80',
+        chartPath1: 'M10,25 L100,30 L190,20 L280,15 L370,22 L460,18 L590,15',
+        chartPath2: 'M10,40 L100,45 L190,35 L280,30 L370,38 L460,34 L590,30',
+        chartPath3: 'M10,195 L100,195 L190,195 L280,196 L370,195 L460,195 L590,195',
+        issues: [
+          { id: 8, priority: 'medium', category: 'accessibility', desc: 'Mismatched button ARIA-labels', scope: '/checkout', impact: '-6 pts' },
+          { id: 9, priority: 'low', category: 'seo', desc: 'Missing H1 tags on section templates', scope: '/services', impact: '-3 pts' }
+        ]
+      }
+    };
+
+    // System Theme Engine
+    function getTheme() {
+      return localStorage.getItem('sitepilot-theme') || 'dark';
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const sunIcon = document.querySelector('.sun-icon');
+      const moonIcon = document.querySelector('.moon-icon');
+      if (theme === 'dark') {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      } else {
+        moonIcon.classList.add('hidden');
+        sunIcon.classList.remove('hidden');
+      }
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('sitepilot-theme', newTheme);
+      applyTheme(newTheme);
+      showToast('Theme updated to ' + newTheme + ' mode.', 'info');
+    }
+
+    applyTheme(getTheme());
+
+    // Show Toast Notification
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toast.className = 'dashboard-toast show ' + type;
+      toastMsg.textContent = message;
+      
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+    
+    function showNotificationToast() {
+      showToast('System alerts are up to date.', 'info');
+    }
+
+    function upgradePrompt() {
+      showToast('Standard billing setup is required to upgrade workspace.', 'info');
+    }
+
+    // Sign Out
+    function handleSignOut() {
+      localStorage.removeItem('sitepilot-session');
+      showToast('Signing out...', 'info');
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1000);
+    }
+
+    // Load Site Preset
+    function loadPresetSite(siteKey) {
+      activeSite = siteKey;
+      document.getElementById('auditInput').value = 'https://' + siteKey;
+      document.getElementById('currentDomain').textContent = siteKey;
+      document.getElementById('previewUrl').textContent = 'https://' + siteKey;
+      
+      const data = siteData[siteKey];
+      if (data) {
+        document.getElementById('previewImg').src = data.previewImg;
+        updateDashboardUI(data);
+        showToast('Switched project to ' + siteKey, 'success');
+      }
+    }
+
+    // Render workspace metrics
+    function updateDashboardUI(data) {
+      // Numbers
+      document.getElementById('metric-overall').textContent = data.overall;
+      document.getElementById('metric-performance').textContent = data.performance;
+      document.getElementById('metric-seo').textContent = data.seo;
+      document.getElementById('metric-accessibility').textContent = data.accessibility;
+      
+      // Progress fills
+      document.getElementById('fill-overall').style.width = data.overall + '%';
+      document.getElementById('fill-performance').style.width = data.performance + '%';
+      document.getElementById('fill-seo').style.width = data.seo + '%';
+      document.getElementById('fill-accessibility').style.width = data.accessibility + '%';
+      
+      // Circular health gauge path redraw
+      document.getElementById('gaugeVal').textContent = data.overall;
+      
+      const circle = document.getElementById('gaugeCircle');
+      // Circumference = 2 * PI * r (2 * 3.14159 * 60 = ~377)
+      const circumference = 377;
+      const offset = circumference - (data.overall / 100) * circumference;
+      circle.style.strokeDashoffset = offset;
+      
+      // Dynamic Trend Indicator calculation
+      const overallDiff = (data.overall - data.prevOverall).toFixed(1);
+      const overallTrend = document.getElementById('overall-trend');
+      if (overallDiff >= 0) {
+        overallTrend.className = 'metric-trend text-success';
+        overallTrend.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 10l7-7 7 7M12 3v18"/></svg> +${overallDiff}% vs last week`;
+      } else {
+        overallTrend.className = 'metric-trend text-danger';
+        overallTrend.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 14l-7 7-7-7M12 21V3"/></svg> ${overallDiff}% vs last week`;
+      }
+
+      // Charts paths update
+      document.getElementById('lcpPath').setAttribute('d', data.chartPath1);
+      document.getElementById('fcpPath').setAttribute('d', data.chartPath2);
+      document.getElementById('clsPath').setAttribute('d', data.chartPath3);
+
+      // Issues summary description
+      const count = data.issues.length;
+      document.getElementById('issuesSummary').textContent = count === 0 ? 'No issues require optimization!' : `${count} issue${count > 1 ? 's' : ''} require${count === 1 ? 's' : ''} optimization`;
+
+      // Render issues table
+      renderIssuesTable(data.issues);
+    }
+
+    // Render Issues List Table
+    function renderIssuesTable(issues) {
+      const tbody = document.getElementById('issuesBody');
+      tbody.innerHTML = '';
+      
+      const filtered = issues.filter(issue => {
+        // Search text filter
+        const query = document.getElementById('issuesSearchInput').value.toLowerCase();
+        const matchesSearch = issue.desc.toLowerCase().includes(query) || issue.scope.toLowerCase().includes(query);
+        
+        // Category filter
+        const matchesCategory = activeCategory === 'all' || issue.category === activeCategory;
+        
+        return matchesSearch && matchesCategory;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-tertiary); padding: 24px;">No matching optimization issues found.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(issue => {
+        const tr = document.createElement('tr');
+        tr.id = `issue-row-${issue.id}`;
+        tr.innerHTML = `
+          <td><span class="sev-pill ${issue.priority}">${issue.priority}</span></td>
+          <td style="text-transform: capitalize; font-weight: 500; color: var(--text-secondary);">${issue.category}</td>
+          <td><span class="issue-title">${issue.desc}</span></td>
+          <td><a href="#" class="issue-page" onclick="event.preventDefault();">${issue.scope}</a></td>
+          <td><span class="issue-impact">${issue.impact}</span></td>
+          <td><button class="btn-fix" onclick="resolveIssue(${issue.id})">Fix Now</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterCategory(category, button) {
+      activeCategory = category;
+      document.querySelectorAll('.filter-tab').forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+      renderIssuesTable(siteData[activeSite].issues);
+    }
+
+    function filterIssues() {
+      renderIssuesTable(siteData[activeSite].issues);
+    }
+    
+    function updateChartData() {
+      // Simulate changing chart details depending on timeframe selector
+      const val = document.getElementById('chartPeriod').value;
+      const data = siteData[activeSite];
+      if (val === '30') {
+        document.getElementById('lcpPath').setAttribute('d', 'M10,80 L100,75 L190,95 L280,50 L370,40 L460,35 L590,20');
+        document.getElementById('fcpPath').setAttribute('d', 'M10,120 L100,110 L190,135 L280,100 L370,88 L460,70 L590,55');
+      } else {
+        document.getElementById('lcpPath').setAttribute('d', data.chartPath1);
+        document.getElementById('fcpPath').setAttribute('d', data.chartPath2);
+      }
+      showToast('Chart range changed to ' + val + ' days', 'info');
+    }
+
+    // Resolve an optimization issue
+    function resolveIssue(issueId) {
+      const issueIndex = siteData[activeSite].issues.findIndex(i => i.id === issueId);
+      if (issueIndex === -1) return;
+      
+      const issue = siteData[activeSite].issues[issueIndex];
+      const row = document.getElementById(`issue-row-${issueId}`);
+      const btn = row.querySelector('.btn-fix');
+      
+      btn.disabled = true;
+      btn.textContent = 'Fixing...';
+      
+      setTimeout(() => {
+        // Remove issue
+        siteData[activeSite].issues.splice(issueIndex, 1);
+        
+        // Calculate points gained
+        const pointsGained = Math.abs(parseInt(issue.impact));
+        
+        // Update metric scores
+        const data = siteData[activeSite];
+        data.prevOverall = data.overall;
+        data.overall = Math.min(100, data.overall + Math.ceil(pointsGained / 3));
+        
+        if (issue.category === 'performance') data.performance = Math.min(100, data.performance + pointsGained);
+        if (issue.category === 'seo') data.seo = Math.min(100, data.seo + pointsGained);
+        if (issue.category === 'accessibility') data.accessibility = Math.min(100, data.accessibility + pointsGained);
+        
+        // Re-draw interface
+        updateDashboardUI(data);
+        showToast(`Resolved "${issue.desc}". Gain: +${pointsGained} category score.`, 'success');
+        
+        // Append AI Assistant chat feedback
+        const chatBody = document.getElementById('chatBody');
+        const botMsg = document.createElement('div');
+        botMsg.className = 'chat-msg bot';
+        botMsg.textContent = `Excellent work! By correcting the "${issue.desc}" issue, you improved the target site overall score to ${data.overall}. Let me know if you want assistance resolving other errors!`;
+        chatBody.appendChild(botMsg);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }, 1000);
+    }
+
+    // Audit Simulation
+    function startAudit() {
+      const urlInput = document.getElementById('auditInput').value.trim();
+      if (!urlInput) {
+        showToast('Please enter a valid website URL.', 'info');
+        return;
+      }
+
+      // Show auditing modal
+      const modal = document.getElementById('auditModal');
+      const progress = document.getElementById('auditProgress');
+      const statusText = document.getElementById('auditStatus');
+      
+      modal.classList.add('show');
+      progress.style.width = '0%';
+      
+      const stages = [
+        { progress: 15, text: 'Resolving domain DNS record trees...' },
+        { progress: 40, text: 'Checking connection latency (TTFB)...' },
+        { progress: 65, text: 'Parsing HTML document structure...' },
+        { progress: 85, text: 'Calculating Core Web Vitals (FCP, LCP)...' },
+        { progress: 100, text: 'Finalizing audits and compiling report...' }
+      ];
+      
+      let currentStage = 0;
+      const interval = setInterval(() => {
+        if (currentStage < stages.length) {
+          progress.style.width = stages[currentStage].progress + '%';
+          statusText.textContent = stages[currentStage].text;
+          currentStage++;
+        } else {
+          clearInterval(interval);
+          
+          // Generate new metrics based on a mock hashing of the domain name
+          const domain = urlInput.replace(/https?:\/\//, '').split('/')[0];
+          
+          // Helper hash function
+          let hash = 0;
+          for (let i = 0; i < domain.length; i++) {
+            hash = domain.charCodeAt(i) + ((hash << 5) - hash);
+          }
+          
+          // Random but consistent metrics between 65 and 99
+          const scoreOffset = Math.abs(hash % 30);
+          const performance = 70 + (scoreOffset % 28);
+          const seo = 72 + ((scoreOffset + 7) % 27);
+          const accessibility = 75 + ((scoreOffset + 14) % 24);
+          const overall = Math.round((performance + seo + accessibility) / 3);
+          
+          // Set new custom site in state
+          siteData[domain] = {
+            overall: overall,
+            performance: performance,
+            seo: seo,
+            accessibility: accessibility,
+            prevOverall: overall - 2.5,
+            previewImg: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80',
+            chartPath1: 'M10,80 L100,85 L190,66 L280,92 L370,70 L460,85 L590,' + (220 - (overall * 2)),
+            chartPath2: 'M10,110 L100,112 L190,92 L280,125 L370,108 L460,130 L590,' + (220 - (performance * 2)),
+            chartPath3: 'M10,192 L100,193 L190,191 L280,193 L370,192 L460,193 L590,192',
+            issues: [
+              { id: Date.now(), priority: 'high', category: 'performance', desc: 'Minimize main-thread work & render-blocking CSS', scope: 'global', impact: '-12 pts' },
+              { id: Date.now() + 1, priority: 'medium', category: 'seo', desc: 'Structured schema markup missing', scope: '/index', impact: '-6 pts' }
+            ]
+          };
+
+          // Add to preset site selector if not already there
+          const selector = document.getElementById('siteSelect');
+          let exists = false;
+          for (let i = 0; i < selector.options.length; i++) {
+            if (selector.options[i].value === domain) exists = true;
+          }
+          if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = domain;
+            opt.textContent = '🌐 ' + domain;
+            selector.appendChild(opt);
+          }
+          selector.value = domain;
+          activeSite = domain;
+          
+          // Redraw everything
+          document.getElementById('currentDomain').textContent = domain;
+          document.getElementById('previewUrl').textContent = 'https://' + domain;
+          document.getElementById('previewImg').src = siteData[domain].previewImg;
+          document.getElementById('scanTimeInfo').textContent = 'Last audited: Just now';
+          
+          updateDashboardUI(siteData[domain]);
+          
+          modal.classList.remove('show');
+          showToast('Audit complete. Workspace metrics refreshed!', 'success');
+        }
+      }, 500);
+    }
+
+    // AI Chat Assistant
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      
+      appendChatMessage(text, 'user');
+      input.value = '';
+      
+      // Hide suggestions
+      document.getElementById('chatSuggestions').style.display = 'none';
+
+      // Bot thinking state
+      setTimeout(() => {
+        let reply = "I'm not quite sure about that aspect, but I can help you fix the performance issues on the page. Try asking about 'SEO' or 'speed'.";
+        const query = text.toLowerCase();
+        
+        // Context reading
+        const activeData = siteData[activeSite];
+        const issues = activeData.issues;
+        
+        if (query.includes('seo')) {
+          const seoIssues = issues.filter(i => i.category === 'seo');
+          if (seoIssues.length > 0) {
+            reply = `We found ${seoIssues.length} SEO issue(s) on ${activeSite}. The highest impact failure is: "${seoIssues[0].desc}" at ${seoIssues[0].scope} (${seoIssues[0].impact}). Fixing this would quickly push your SEO score up!`;
+          } else {
+            reply = `Your SEO score is looking solid at ${activeData.seo}/100 with zero active recommendations in this space. Nice job!`;
+          }
+        } else if (query.includes('speed') || query.includes('performance') || query.includes('slow')) {
+          const perfIssues = issues.filter(i => i.category === 'performance');
+          if (perfIssues.length > 0) {
+            reply = `Performance on ${activeSite} is scored at ${activeData.performance}/100. We suggest resolving: "${perfIssues[0].desc}". You can click the "Fix Now" trigger on the dashboard to immediately solve it.`;
+          } else {
+            reply = `Performance looks optimized at ${activeData.performance}/100! No high-severity layout shifts or large image payloads remain.`;
+          }
+        } else if (query.includes('contrast') || query.includes('accessibility') || query.includes('alt')) {
+          const accIssues = issues.filter(i => i.category === 'accessibility');
+          if (accIssues.length > 0) {
+            reply = `For accessibility compliance (${activeData.accessibility}/100), we recommend: "${accIssues[0].desc}" located at page: ${accIssues[0].scope}. This should improve readability across screen readers.`;
+          } else {
+            reply = `Accessibility is excellent at ${activeData.accessibility}/100. ARIA roles and keyboard navigability checks passed successfully.`;
+          }
+        } else if (query.includes('issues') || query.includes('help') || query.includes('fix')) {
+          if (issues.length > 0) {
+            reply = `Your site currently has ${issues.length} active audit issues. Priorities include fixing "${issues[0].desc}" which is lowering score metrics by ${issues[0].impact}.`;
+          } else {
+            reply = "All checkouts are looking clean! There are no identified issues in this workspace.";
+          }
+        }
+        
+        appendChatMessage(reply, 'bot');
+      }, 700);
+    }
+    
+    function appendChatMessage(message, sender) {
+      const chatBody = document.getElementById('chatBody');
+      const div = document.createElement('div');
+      div.className = `chat-msg ${sender}`;
+      div.textContent = message;
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+    
+    function handleSuggestionClick(type) {
+      if (type === 'suggest_fixes') {
+        appendChatMessage('How can I improve my SEO score?', 'user');
+        document.getElementById('chatSuggestions').style.display = 'none';
+        setTimeout(() => {
+          const activeData = siteData[activeSite];
+          const seoIssues = activeData.issues.filter(i => i.category === 'seo');
+          let text = '';
+          if (seoIssues.length > 0) {
+            text = `To improve SEO on ${activeSite}, fix the "${seoIssues[0].desc}" issue. Click "Fix Now" next to it to apply structural header/meta changes.`;
+          } else {
+            text = `Your SEO score is already optimized at ${activeData.seo}/100. Great job!`;
+          }
+          appendChatMessage(text, 'bot');
+        }, 500);
+      } else if (type === 'improve_speed') {
+        appendChatMessage('Explain how to fix performance score', 'user');
+        document.getElementById('chatSuggestions').style.display = 'none';
+        setTimeout(() => {
+          const activeData = siteData[activeSite];
+          const perfIssues = activeData.issues.filter(i => i.category === 'performance');
+          let text = '';
+          if (perfIssues.length > 0) {
+            text = `Your performance is scored at ${activeData.performance}. The primary delay is: "${perfIssues[0].desc}". Compressing files and minifying JavaScript elements will raise this metric.`;
+          } else {
+            text = `Performance checks are clean! You are running optimal Core Web Vitals at ${activeData.performance}/100.`;
+          }
+          appendChatMessage(text, 'bot');
+        }, 500);
+      }
+    }
+
+    // Initial load
+    updateDashboardUI(siteData['example.com']);
+  </script>
+</body>
+</html>
